@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Relatório de Atendimento Técnico - Gold Redutores</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; color: #003366; background-color: #fff; }
+        .header { display: grid; grid-template-columns: 130px minmax(0, 1fr) 130px; align-items: center; border-bottom: 3px solid #ed1c24; padding-bottom: 10px; margin-bottom: 10px; }
+        .header-logo { grid-column: 1; grid-row: 1 / span 2; display: block; width: 120px; height: auto; }
+        .header h2 { grid-column: 2; grid-row: 1; margin: 0; font-size: 24px; text-align: center; text-transform: uppercase; }
+        .header-os { grid-column: 2; grid-row: 2; margin-top: 10px; text-align: center; }
+        .section { background: #d9d9d9; padding: 6px; margin-top: 15px; font-weight: bold; text-align: center; border: 1px solid #333; text-transform: uppercase; font-size: 13px; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 0; }
+        table, th, td { border: 1px solid #333; }
+        td { padding: 6px; font-size: 11px; vertical-align: middle; }
+        th { background: #eee; padding: 8px; font-size: 11px; text-align: center; color: #003366; }
+        input[type="text"], input[type="number"], input[type="time"], textarea { width: 98%; border: none; outline: none; background: transparent; font-size: 11px; color: #000; }
+        .descricao-servico { box-sizing: border-box; display: block; width: 100%; min-height: 14px; padding: 0; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+        .checkbox-container { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .checkbox-container input { width: auto; margin: 0; }
+
+        .autocomplete-wrapper { position: relative; overflow: visible !important; }
+        .suggestions { 
+            position: absolute; background: white; border: 2px solid #333; 
+            width: 100%; z-index: 99999; max-height: 250px; overflow-y: auto; 
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.3); display: none; left: 0; top: 100%;
+        }
+        .suggestion-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee; color: #000; text-align: left; }
+        .suggestion-item:hover, .suggestion-item.selected { background-color: #ed1c24; color: white; }
+
+        .foto-upload-container { text-align: center; padding: 15px; background: #f4f4f4; border: 2px dashed #ccc; margin: 10px 0; border-radius: 5px; }
+        .foto-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .foto-item { border: 1px solid #333; padding: 8px; text-align: center; background: #fff; position: relative; page-break-inside: avoid; display: flex; flex-direction: column; }
+        .foto-preview { max-width: 100%; height: auto; max-height: 300px; object-fit: contain; margin-bottom: 8px; }
+
+        .btn-remove { position: absolute; top: 5px; right: 5px; background: #ed1c24; color: white; border: none; cursor: pointer; padding: 3px 10px; font-weight: bold; border-radius: 3px; z-index: 10; }
+
+        /* Estilos de Assinatura */
+        .signature-pad { border: 1px solid #eee; background: #fff; width: 95%; height: 80px; cursor: crosshair; touch-action: none; }
+        .name-input { border-bottom: 1px dashed #ccc !important; width: 90%; margin-bottom: 5px; text-align: center; font-weight: bold; text-transform: uppercase; }
+        
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 40px; padding-bottom: 50px; }
+        .btn-action { padding: 12px 20px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; color: white; transition: 0.3s; }
+
+        @media (max-width: 700px) {
+            body { margin: 10px; }
+            .header { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; padding-bottom: 12px; }
+            .header-logo { width: 70px; }
+            .header h2 { font-size: 17px; line-height: 1.25; }
+            .section { margin-top: 14px; padding: 9px 6px; border-left: 4px solid #ed1c24; font-size: 12px; }
+
+            .dados-cliente { table-layout: auto; }
+            .dados-cliente td { padding: 8px; vertical-align: top; }
+            .dados-cliente td label { display: block; margin-bottom: 5px; }
+            .dados-cliente input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 38px; font-size: 16px; }
+
+            #conclusoes, .descricao-servico-atendimento { box-sizing: border-box; min-height: 90px; font-size: 16px; }
+            .foto-upload-container { padding: 12px 8px; }
+            .foto-upload-container input { max-width: 100%; font-size: 14px; }
+            .foto-container { grid-template-columns: 1fr; gap: 10px; }
+            .foto-preview { max-height: 220px; }
+
+            #tabela-mao-obra { display: block; table-layout: auto; }
+            #tabela-mao-obra thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+            #tabela-mao-obra tbody { display: grid; gap: 10px; }
+            #tabela-mao-obra tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #777; border-radius: 5px; overflow: hidden; }
+            #tabela-mao-obra tbody td { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 5px; padding: 9px; border: 0; border-bottom: 1px solid #ddd; font-size: 14px; }
+            #tabela-mao-obra tbody td:first-child { grid-column: 1 / -1; }
+            #tabela-mao-obra tbody td:nth-child(n+2)::before { font-size: 10px; font-weight: bold; color: #003366; }
+            #tabela-mao-obra tbody td:nth-child(2)::before { content: "INÍCIO"; }
+            #tabela-mao-obra tbody td:nth-child(3)::before { content: "TÉRMINO"; }
+            #tabela-mao-obra tbody td:nth-child(4)::before { content: "TOTAL"; }
+            #tabela-mao-obra tbody td:nth-child(4) { color: #ed1c24; font-weight: bold; }
+            #tabela-mao-obra input, .descricao-servico { box-sizing: border-box; width: 100%; min-width: 0; min-height: 38px; font-size: 16px; }
+            .descricao-servico { min-height: 60px; }
+            #tabela-mao-obra tfoot { display: block; margin-top: 8px; }
+            #tabela-mao-obra tfoot tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+            #tabela-mao-obra tfoot td { padding: 8px; font-size: 12px; }
+            #tabela-mao-obra tfoot td:first-child { text-align: left !important; }
+
+            .assinaturas { display: block; }
+            .assinaturas tbody, .assinaturas tr { display: block; }
+            .assinaturas td { display: block; width: auto; }
+            .name-input { box-sizing: border-box; min-height: 38px; font-size: 16px; }
+            .signature-pad { touch-action: none; }
+
+            .btn-group { flex-direction: column; gap: 10px; margin-top: 24px; padding-bottom: 18px; }
+            .btn-action { width: 100%; min-height: 48px; font-size: 14px; }
+        }
+
+        @media print { 
+            .no-print { display: none !important; } 
+            body { padding: 0; margin: 0; } 
+            .signature-pad { border: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <img class="header-logo" src="https://i.ibb.co/zWgjxdtj/logo.png" alt="Logo Gold Redutores">
+        <h2>RELATÓRIO DE ATENDIMENTO TÉCNICO</h2>
+        <!--
+        <div class="header-os">
+            <label style="font-weight: bold;">Nº ORDEM DE SERVIÇO: </label>
+            <input type="text" id="input-os" style="width: 150px; border-bottom: 2px solid #ed1c24; text-align: center; font-weight: bold; font-size: 18px;" placeholder="Ex: 5449">
+            <small style="display: block; margin-top: 5px;">A OS é usada somente como referência. Os dados do cliente e equipamento devem ser preenchidos manualmente.</small>
+        </div> -->
+    </div>
+
+    <div class="section">DADOS DO CLIENTE E EQUIPAMENTO</div>
+    <table class="dados-cliente">
+        <tr>
+            <td colspan="2"><label><strong>Cliente:</strong></label> <input type="text" id="campo-cliente" placeholder="Ex: Gold Maquinas"></td>
+            <!--
+            <td colspan="2"><label><strong>Data do Serviço:</strong></label> <input type="text" class="data-servico" inputmode="numeric" maxlength="10" aria-label="Data do Serviço, dia, mês e ano"></td>
+            -->
+            <td colspan="2"><label><strong>Nº OS:</strong></label> <input type="text" id="campo-os" placeholder="Ex: 002"></td>
+        </tr>
+
+        <tr>
+            <td colspan="2"><label><strong>Contato:</strong></label> <input type="text" id="campo-CONTATO" placeholder="Ex: Danilo"></td>
+            <td colspan="2"><label><strong>E-mail:</strong></label> <input type="text" id="campo-E-MAIL" placeholder="Ex: danilo@goldredutores.com.br"></td>
+        </tr>
+
+        
+        <tr>
+            <td colspan="2"><label><strong>Equipamento:</strong></label> <input type="text" id="campo-redutor"></td>
+            <!--
+            <td><label><strong>Redução:</strong></label> <input type="text" id="campo-reducao" placeholder="Ex: 1:40"></td> 
+            -->
+            <td colspan="2"><label><strong>Série:</strong></label> <input type="text" id="campo-serie"></td>
+        </tr>
+    </table>
+
+    <div class="section">SERVIÇO 1</div>
+    <textarea id="descricao-servico-1" class="descricao-servico-atendimento" rows="3" style="width: 100%; border: 1px solid #333; margin-top: 5px; padding: 8px;" placeholder="INSPEÇÃO POR NDT NAS ÁREAS ACESSÍVEIS..."></textarea>
+    <div class="section">RELATÓRIO FOTOGRÁFICO SERVIÇO 1</div>
+    <div class="foto-upload-container no-print">
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">📸 ADICIONAR FOTOS</label>
+        <input type="file" accept="image/*" multiple data-container-id="fotos-servico-1" onchange="previewFotos(event)">
+    </div>
+    <div id="fotos-servico-1" class="foto-container"></div>
+
+    <div class="section">SERVIÇO 02</div>
+    <textarea id="descricao-servico-2" class="descricao-servico-atendimento" rows="3" style="width: 100%; border: 1px solid #333; margin-top: 5px; padding: 8px;" placeholder="Descreva o serviço realizado..."></textarea>
+    <div class="section">RELATÓRIO FOTOGRÁFICO SERVIÇO 02</div>
+    <div class="foto-upload-container no-print">
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">📸 ADICIONAR FOTOS</label>
+        <input type="file" accept="image/*" multiple data-container-id="fotos-servico-2" onchange="previewFotos(event)">
+    </div>
+    <div id="fotos-servico-2" class="foto-container"></div>
+
+    <div class="section">SERVIÇO 03</div>
+    <textarea id="descricao-servico-3" class="descricao-servico-atendimento" rows="3" style="width: 100%; border: 1px solid #333; margin-top: 5px; padding: 8px;" placeholder="Descreva o serviço realizado..."></textarea>
+    <div class="section">RELATÓRIO FOTOGRÁFICO SERVIÇO 03</div>
+    <div class="foto-upload-container no-print">
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">📸 ADICIONAR FOTOS</label>
+        <input type="file" accept="image/*" multiple data-container-id="fotos-servico-3" onchange="previewFotos(event)">
+    </div>
+    <div id="fotos-servico-3" class="foto-container"></div>
+
+    <div class="section">SERVIÇO 04</div>
+    <textarea id="descricao-servico-4" class="descricao-servico-atendimento" rows="3" style="width: 100%; border: 1px solid #333; margin-top: 5px; padding: 8px;" placeholder="Descreva o serviço realizado..."></textarea>
+    <div class="section">RELATÓRIO FOTOGRÁFICO SERVIÇO 04</div>
+    <div class="foto-upload-container no-print">
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">📸 ADICIONAR FOTOS</label>
+        <input type="file" accept="image/*" multiple data-container-id="fotos-servico-4" onchange="previewFotos(event)">
+    </div>
+    <div id="fotos-servico-4" class="foto-container"></div>
+
+<!-- MAO DE OBRA -->
+
+    <div class="section">RESUMO DE MÃO DE OBRA</div>
+    <table id="tabela-mao-obra">
+        <thead>
+            <tr>
+                <th style="width: 64%;">Descrição do Serviço</th>
+                <th style="width: 12%;">Hora Início</th>
+                <th style="width: 12%;">Hora Final</th>
+                <th style="width: 12%;">Total Gasto</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><label><strong>Serviço 1:</strong></label> <textarea class="descricao-servico" rows="1" placeholder="EX: Descreva a atividade realizada"></textarea></td>
+                <td><input type="time" class="hr-inicio" onchange="calcularTempoLinha(this)"></td>
+                <td><input type="time" class="hr-fim" onchange="calcularTempoLinha(this)"></td>
+                <td class="tempo-total" style="text-align: center; font-weight: bold; color: #ed1c24;">00:00</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr style="background: #f2f2f2;">
+                <td colspan="3" style="text-align: right; font-weight: bold; padding-right: 15px;">TEMPO TOTAL UTILIZADO NO SERVIÇO:</td>
+                <td id="soma-tempo-total" style="text-align: center; font-weight: bold; color: #ed1c24; font-size: 13px;">00:00</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="section">CONCLUSÕES</div>
+    <textarea id="conclusoes" rows="5" style="width: 100%; border: 1px solid #333; margin-top: 5px; padding: 8px;" placeholder="Parecer técnico final..."></textarea>
+
+
+<!-- ASSINATURA -->
+
+    <div style="margin-top: 30px;">
+        <table class="assinaturas" style="border: none;">
+            <tr>
+                <td style="border: 1px solid #333; padding: 0; background: #fafafa;">
+                    <div style="text-align: center; padding: 10px;">
+                        <input type="text" class="name-input" placeholder="NOME DO TÉCNICO (LEGÍVEL)">
+                        <div style="height: 90px; display: flex; align-items: center; justify-content: center;">
+                            <canvas id="pad-tecnico" class="signature-pad"></canvas>
+                        </div>
+                        <button class="no-print" onclick="limparAssinatura('pad-tecnico')" style="font-size: 9px; margin-top: 5px;">Limpar</button>
+                        <div style="border-top: 1px solid #333; margin-top: 5px; font-size: 10px; font-weight: bold; padding: 5px;">ASSINATURA DO TÉCNICO RESPONSÁVEL</div>
+                    </div>
+                </td>
+            </tr>
+           <!--
+            <tr>
+                <td colspan="2" style="border: 1px solid #333; padding: 0; background: #fafafa;">
+                    <div style="text-align: center; padding: 10px;">
+                        <input type="text" class="name-input" placeholder="NOME DO RESPONSÁVEL INPASA (LEGÍVEL)" style="width: 50%;">
+                        <div style="height: 90px; display: flex; align-items: center; justify-content: center;">
+                            <canvas id="pad-inpasa" class="signature-pad" style="width: 60%;"></canvas>
+                        </div>
+                        <button class="no-print" onclick="limparAssinatura('pad-inpasa')" style="font-size: 9px; margin-top: 5px;">Limpar</button>
+                        <div style="border-top: 1px solid #333; margin-top: 5px; font-size: 10px; font-weight: bold; padding: 5px;">RESPONSÁVEL MANUTENÇÃO - INPASA</div>
+                    </div>
+                </td>
+            </tr>
+            -->
+
+        </table>
+    </div>
+
+<!-- BOTOES DE SALVAR, ENVIAR E IMPRIMIR -->
+
+    <div class="btn-group no-print">
+        <button class="btn-action" style="background: #087f5b;" onclick="salvarAndamento()">SALVAR ANDAMENTO</button>
+        <button class="btn-action" style="background: #495057;" onclick="document.getElementById('arquivo-andamento').click()">CARREGAR ANDAMENTO</button>
+      <!--  <button class="btn-action" style="background: #25d366;" onclick="enviarWhatsApp()">ENVIAR WHATSAPP</button>-->
+        <button class="btn-action" style="background: #ed1c24;" onclick="imprimirRelatorio()">GERAR PDF / IMPRIMIR</button>
+    </div>
+    <input type="file" id="arquivo-andamento" class="no-print" accept=".json,application/json" hidden onchange="carregarAndamento(event)">
+    <p class="no-print" style="text-align: center; font-size: 12px;">Salve o andamento em um arquivo JSON e carregue esse arquivo para continuar editando em outro momento.</p>
+    <div id="status-andamento" class="no-print" role="status" aria-live="polite" style="text-align: center; font-size: 12px;"></div>
+
+    <script>
+               
+        /*
+         * Fontes de dados da OS e dos produtos, mantidas apenas como observação.
+         * Não há consulta automática nem preenchimento dos campos:
+         * https://raw.githubusercontent.com/Gold-Redutores/OS-MANUTEN-A-INPASA/main/dados_os.json
+         * https://raw.githubusercontent.com/Gold-Redutores/PRENCHIMENTO-OS-GOLD/main/dmsoser00000045.csv
+         * https://raw.githubusercontent.com/Gold-Redutores/OS-MANUTEN-A-INPASA/main/relalisatagemprodutosdetada.csv
+         */
+
+        let leiturasFotosPendentes = 0;
+
+        function previewFotos(e) {
+            const containerId = e.target.dataset.containerId;
+            const container = document.getElementById(containerId);
+            if (!container) {
+                throw new Error(`O relatório fotográfico "${containerId}" não foi encontrado.`);
+            }
+
+            for (let f of e.target.files) {
+                const r = new FileReader();
+                r.onload = ev => {
+                    adicionarFotoAoRelatorio(String(ev.target.result), '', containerId);
+                    leiturasFotosPendentes -= 1;
+                    atualizarStatusFotos();
+                };
+                r.onerror = () => {
+                    leiturasFotosPendentes -= 1;
+                    atualizarStatusFotos();
+                    alert(`Não foi possível ler a foto "${f.name}".`);
+                };
+                leiturasFotosPendentes += 1;
+                r.readAsDataURL(f);
+            }
+            atualizarStatusFotos();
+            e.target.value = '';
+        }
+
+        function atualizarStatusFotos() {
+            if (leiturasFotosPendentes > 0) {
+                document.getElementById('status-andamento').textContent = `Carregando ${leiturasFotosPendentes} foto(s). Aguarde antes de salvar o andamento.`;
+            } else if (document.getElementById('status-andamento').textContent.startsWith('Carregando ')) {
+                document.getElementById('status-andamento').textContent = '';
+            }
+        }
+
+        function adicionarFotoAoRelatorio(src, parecer, containerId) {
+            const item = document.createElement('div');
+            item.className = 'foto-item';
+
+            const remover = document.createElement('button');
+            remover.className = 'btn-remove no-print';
+            remover.type = 'button';
+            remover.textContent = 'X';
+            remover.addEventListener('click', () => item.remove());
+
+            const imagem = document.createElement('img');
+            imagem.src = src;
+            imagem.className = 'foto-preview';
+            imagem.alt = 'Foto do relatório';
+
+            const descricao = document.createElement('textarea');
+            descricao.rows = 3;
+            descricao.placeholder = 'Parecer...';
+            descricao.value = parecer;
+
+            item.append(remover, imagem, descricao);
+            document.getElementById(containerId).appendChild(item);
+        }
+
+        function configurarAssinatura(id) {
+            const canvas = document.getElementById(id);
+            const ctx = canvas.getContext("2d");
+            let desenhando = false;
+
+            canvas.width = canvas.parentElement.clientWidth || canvas.offsetWidth;
+            canvas.height = canvas.parentElement.clientHeight || canvas.offsetHeight;
+
+            function obterPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            }
+
+            function iniciar(e) { desenhando = true; mover(e); }
+            function parar() { desenhando = false; ctx.beginPath(); }
+            function mover(e) {
+                if (!desenhando) return;
+                const pos = obterPos(e);
+                ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.strokeStyle = "#000";
+                ctx.lineTo(pos.x, pos.y); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+                if(e.cancelable) e.preventDefault();
+            }
+
+            canvas.addEventListener("mousedown", iniciar);
+            canvas.addEventListener("mousemove", mover);
+            window.addEventListener("mouseup", parar);
+            canvas.addEventListener("touchstart", iniciar);
+            canvas.addEventListener("touchmove", mover);
+            canvas.addEventListener("touchend", parar);
+        }
+
+        function limparAssinatura(id) {
+            const canvas = document.getElementById(id);
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function calcularTempoLinha(elem) {
+            const tr = elem.closest('tr');
+            const inicio = tr.querySelector('.hr-inicio');
+            const fim = tr.querySelector('.hr-fim');
+            const totalDisplay = tr.querySelector('.tempo-total');
+
+            inicio.setAttribute('value', inicio.value);
+            fim.setAttribute('value', fim.value);
+
+            if (inicio.value && fim.value) {
+                const [hIni, mIni] = inicio.value.split(':').map(Number);
+                const [hFim, mFim] = fim.value.split(':').map(Number);
+                let minInicio = hIni * 60 + mIni;
+                let minFim = hFim * 60 + mFim;
+
+                if (minFim < minInicio) {
+                    minFim += 24 * 60;
+                }
+
+                totalDisplay.innerText = formatarDuracao(minFim - minInicio);
+            } else {
+                totalDisplay.innerText = "00:00";
+            }
+
+            calcularSomaTotalHoras();
+        }
+
+        function formatarDuracao(totalMinutos) {
+            const horas = Math.floor(totalMinutos / 60);
+            const minutos = totalMinutos % 60;
+            return String(horas).padStart(2, '0') + ':' + String(minutos).padStart(2, '0');
+        }
+
+        function calcularSomaTotalHoras() {
+            let totalMinutosServico = 0;
+            const linhas = document.querySelectorAll('#tabela-mao-obra tbody tr');
+
+            linhas.forEach(tr => {
+                const tempoTexto = tr.querySelector('.tempo-total').innerText;
+                if (tempoTexto && tempoTexto !== "00:00") {
+                    const [h, m] = tempoTexto.split(':').map(Number);
+                    totalMinutosServico += (h * 60) + m;
+                }
+            });
+
+            document.getElementById('soma-tempo-total').innerText = formatarDuracao(totalMinutosServico);
+        }
+
+        function ajustarAlturaDescricao(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = `${textarea.scrollHeight}px`;
+        }
+
+       /* function capturarAndamento() {
+            return {
+                version: 1,
+                fields: Array.from(document.querySelectorAll('input:not([type="file"]), textarea')).map(campo => ({
+                    value: campo.value,
+                    checked: campo.type === 'checkbox' ? campo.checked : undefined
+                })),
+                photos: Array.from(document.querySelectorAll('#container-fotos .foto-item')).map(item => ({
+                    src: item.querySelector('.foto-preview').src,
+                    caption: item.querySelector('textarea').value
+                })),
+                signatures: Object.fromEntries(
+                    ['pad-tecnico'].map(id => [id, document.getElementById(id).toDataURL('image/png')])
+                )
+            };
+        }
+
+        function nomeArquivoSeguro(valor, fallback) {
+            const nome = valor.trim().replace(/[<>:"\/\\|?*\x00-\x1F]/g, '_').replace(/[. ]+$/g, '');
+            return nome || fallback;
+        }
+
+        function salvarAndamento() {
+            if (leiturasFotosPendentes > 0) {
+                atualizarStatusFotos();
+                return;
+            }
+            const andamento = capturarAndamento();
+            const arquivo = new Blob([JSON.stringify(andamento)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(arquivo);
+            const os = nomeArquivoSeguro(document.getElementById('campo-os').value, 'sem-os');
+            link.download = `OS_${os}_andamento.json`;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            document.getElementById('status-andamento').textContent = 'Andamento salvo. Guarde o arquivo JSON para carregar e continuar depois.';
+        }
+
+        function validarAndamento(andamento) {
+            if (!andamento || andamento.version !== 1 || !Array.isArray(andamento.fields)
+                || !Array.isArray(andamento.photos) || !andamento.signatures
+                || typeof andamento.signatures !== 'object') {
+                throw new Error('O arquivo selecionado não tem um formato de andamento reconhecido.');
+            }
+
+            if (!andamento.fields.every(campo => campo && typeof campo.value === 'string'
+                && (campo.checked === undefined || typeof campo.checked === 'boolean'))) {
+                throw new Error('O arquivo contém campos inválidos ou incompatíveis.');
+            }
+
+            const imagemValida = valor => typeof valor === 'string'
+                && /^data:image\/[A-Za-z0-9.+-]+;base64,[A-Za-z0-9+/]+=*$/.test(valor);
+            if (!andamento.photos.every(foto => foto && imagemValida(foto.src) && typeof foto.caption === 'string')) {
+                throw new Error('O arquivo contém fotos inválidas ou incompatíveis.');
+            }
+
+            for (const id of ['pad-tecnico']) {
+                if (!imagemValida(andamento.signatures[id])) {
+                    throw new Error('O arquivo não contém as assinaturas válidas do relatório.');
+                }
+            }
+
+            const quantidadeFotosAtuais = document.querySelectorAll('#container-fotos .foto-item').length;
+            const quantidadeCamposFixos = document.querySelectorAll('input:not([type="file"]), textarea').length
+                - quantidadeFotosAtuais;
+            if (andamento.fields.length !== quantidadeCamposFixos + andamento.photos.length) {
+                throw new Error('A estrutura deste relatório é diferente da estrutura usada para salvar o arquivo.');
+            }
+        }
+
+        */
+        async function restaurarAssinatura(id, src) {
+            const imagem = new Image();
+            await new Promise((resolve, reject) => {
+                imagem.onload = resolve;
+                imagem.onerror = () => reject(new Error(`Não foi possível restaurar a assinatura ${id}.`));
+                imagem.src = src;
+            });
+
+            const canvas = document.getElementById(id);
+            const contexto = canvas.getContext('2d');
+            contexto.clearRect(0, 0, canvas.width, canvas.height);
+            contexto.drawImage(imagem, 0, 0, canvas.width, canvas.height);
+        }
+
+        async function carregarAndamento(event) {
+            const arquivo = event.target.files[0];
+            event.target.value = '';
+            if (!arquivo) return;
+            if (leiturasFotosPendentes > 0) {
+                atualizarStatusFotos();
+                return;
+            }
+
+            try {
+                const andamento = JSON.parse(await arquivo.text());
+                validarAndamento(andamento);
+
+                const fotos = document.getElementById('container-fotos');
+                fotos.replaceChildren();
+                andamento.photos.forEach(foto => adicionarFotoAoRelatorio(foto.src, foto.caption));
+
+                const campos = document.querySelectorAll('input:not([type="file"]), textarea');
+                andamento.fields.forEach((salvo, indice) => {
+                    const campo = campos[indice];
+                    campo.value = salvo.value;
+                    if (campo.type === 'checkbox') campo.checked = salvo.checked;
+                });
+
+                document.querySelectorAll('#tabela-mao-obra tbody tr').forEach(linha => {
+                    calcularTempoLinha(linha.querySelector('.hr-inicio'));
+                });
+                document.querySelectorAll('.descricao-servico').forEach(ajustarAlturaDescricao);
+                await restaurarAssinatura('pad-tecnico', andamento.signatures['pad-tecnico']);
+
+                document.getElementById('status-andamento').textContent = `Andamento carregado de "${arquivo.name}". Você pode continuar editando.`;
+            } catch (erro) {
+                document.getElementById('status-andamento').textContent = `Erro ao carregar andamento: ${erro.message}`;
+            }
+        }
+
+        /*
+        function enviarWhatsApp() {
+            alert("Instrução: Clique em 'GERAR PDF', salve o arquivo e anexe no WhatsApp do cliente.");
+        }
+        */
+
+        function imprimirRelatorio() {
+            window.print();
+        }
+
+        window.onload = () => {
+            configurarAssinatura('pad-tecnico');
+            document.querySelectorAll('.descricao-servico').forEach(textarea => {
+                textarea.addEventListener('input', () => ajustarAlturaDescricao(textarea));
+                ajustarAlturaDescricao(textarea);
+            });
+            document.querySelectorAll('.descricao-servico-atendimento').forEach(textarea => {
+                textarea.addEventListener('input', () => ajustarAlturaDescricao(textarea));
+                ajustarAlturaDescricao(textarea);
+            });
+        };
+
+    </script>
+</body>
+</html>
